@@ -24,7 +24,7 @@ var monitorFogo = ee.ImageCollection(
   'projects/mapbiomas-public/assets/brazil/fire/monitor/mapbiomas_fire_monthly_burned_v1'
 );
 
-// função para pegar a máscara de fogo de um mês específico.
+// função para pegar a máscara de fogo de um mês específico
 function getFireMask(ano, mes) {
   return monitorFogo
     .filter(ee.Filter.calendarRange(ano, ano, 'year'))
@@ -94,7 +94,7 @@ months.forEach(function (m){
   var b12_10m = composite.select('B12').reproject({
     crs: composite.select('B2').projection(),
     scale: 10
-  }); // banda 12 precisa ser reprojetada para 10m
+  }); // banda 12 precisa ser reprojetada para 10 m
   
   var finalImage = composite
     .select(['B2','B3','B4','B8'])
@@ -102,7 +102,7 @@ months.forEach(function (m){
     .addBands(ndvi)
     .addBands(nbr); // imagem Sentinel-2 final do mês
     
-  // 10. máscara de queimadas do mês correspondente
+  // 10. máscara queimadas cumulativa até o mês correspondente
   var fireMask = getFireMask(m.year, m.month);
     
   // 11. exportações do mês para o google cloud storage
@@ -129,6 +129,7 @@ months.forEach(function (m){
   // 12. visualização
   Map.addLayer(composite, {bands:['B4','B3','B2'], min: 0.02, max: 0.3}, 'RGB ' + m.id, false);
   Map.addLayer(composite, {bands:['B12','B8','B4'], min: 0.02, max: 0.35}, 'SWIR ' + m.id, false);
+  Map.addLayer(composite, {bands:['B8','B4','B3'], min: 0.02, max: 0.4}, 'NIR falsa cor ' + m.id, false);
   Map.addLayer(fireMask.selfMask(), {palette: ['red']}, 'fire mask ' + m.id, false);
 });
 
